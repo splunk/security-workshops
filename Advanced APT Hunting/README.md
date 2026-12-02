@@ -110,7 +110,7 @@ Adversaries may abuse `wscript.exe` to execute JavaScript as part of execution o
 ### Starting Search
 
 ```spl
-source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 CommandLine=*<insert string here>*
+index=aapt source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 CommandLine=*<insert string here>*
 
 ```
 
@@ -142,7 +142,7 @@ An adversary may bypass User Account Control (UAC) using `fodhelper.exe` to elev
 ### Starting Search
 
 ```spl
-source="WinEventLog:Microsoft-Windows-Sysmon/Operational" fodhelper.exe
+index=aapt source="WinEventLog:Microsoft-Windows-Sysmon/Operational" fodhelper.exe
 ```
 
 ### Investigation Questions & Hints
@@ -172,7 +172,7 @@ Legitimate Windows binaries may be abused to collect, stage, and prepare data fo
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l ProcessGuid IN ({ebf7a186-2306-5f3c-5506-000000001c00}, {ebf7a186-2ff9-5f3c-360a-000000001c00})
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l ProcessGuid IN ({ebf7a186-2306-5f3c-5506-000000001c00}, {ebf7a186-2ff9-5f3c-360a-000000001c00})
 | table _time EventCode CommandLine ParentCommandLine parent_process_exec user ProcessGuid LogonGuid
 | sort + _time
 
@@ -204,7 +204,7 @@ An adversary may move tools or data between compromised systems using SMB.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l
 [| search source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l LogonGuid={ebf7a186-1b5e-5f3c-3e36-080000000000}
 | stats count by ProcessGuid | fields - count ]
 | stats count by EventDescription EventCode
@@ -237,7 +237,7 @@ Use the findings from **Exercises 1–6**.
 #starting search
 
 ```
-source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l
 [| search source="wineventlog:microsoft-windows-sysmon/operational" host=mvalitus-l LogonGuid={ebf7a186-1b5e-5f3c-3e36-080000000000}
 | stats count by ProcessGuid | fields - count ]
 | stats count by EventDescription EventCode
@@ -268,7 +268,7 @@ Suspicious behavior observed earlier may become clearer when validating full pro
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" ProcessGuid=<process_guid>
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" ProcessGuid=<process_guid>
 | table _time EventCode process_exec parent_process_exec CommandLine ParentCommandLine user LogonGuid
 | sort _time
 ```
@@ -291,7 +291,7 @@ A legitimate Windows binary may be abused or executed in an unusual context.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" process_exec=msinfo32.exe
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" process_exec=msinfo32.exe
 | table _time user host CommandLine ParentCommandLine Hashes Company OriginalFileName
 ```
 
@@ -322,7 +322,7 @@ Use the **Time Picker** and set it to **Between** for each window.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" host=<target_host> EventCode=1
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" host=<target_host> EventCode=1
 ```
 
 ### Investigation Questions & Hints
@@ -342,7 +342,7 @@ Related Sysmon events can provide additional context for the same process.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" ProcessGuid=<process_guid>
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" ProcessGuid=<process_guid>
 | table _time EventCode EventDescription TargetFilename
 ```
 
@@ -362,7 +362,7 @@ WMI may be used to execute processes remotely or stealthily.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" ParentImage=*WmiPrvSE.exe*
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" ParentImage=*WmiPrvSE.exe*
 | table _time user host CommandLine ParentCommandLine ProcessGuid LogonGuid
 ```
 
@@ -382,7 +382,7 @@ Grouping events by logon session can reveal attacker activity boundaries.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" LogonGuid=<logon_guid>
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" LogonGuid=<logon_guid>
 | table _time EventCode process_exec parent_process_exec CommandLine
 | sort _time
 ```
@@ -403,7 +403,7 @@ Reconstructing a full session timeline reveals intent and sequence.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" LogonGuid=<logon_guid>
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" LogonGuid=<logon_guid>
 | sort _time
 ```
 
@@ -422,7 +422,7 @@ Detailed timelines help separate benign from malicious activity.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" ProcessGuid=<process_guid>
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" ProcessGuid=<process_guid>
 | table _time EventCode process_exec parent_process_exec user
 | sort _time
 ```
@@ -443,7 +443,7 @@ Service binaries may be abused to execute attacker-controlled code.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" process_exec=spoolsv.exe
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" process_exec=spoolsv.exe
 | table _time user host CommandLine ParentCommandLine Hashes Company
 ```
 
@@ -463,7 +463,7 @@ Abnormal service execution patterns may indicate abuse.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" process_exec=spoolsv.exe
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" process_exec=spoolsv.exe
 | stats earliest(_time) latest(_time) values(CommandLine) by LogonGuid ParentCommandLine
 ```
 
@@ -482,7 +482,7 @@ File creation may indicate staging or tool deployment.
 ### Starting Search
 
 ```spl
-source="wineventlog:microsoft-windows-sysmon/operational" EventCode=11 TargetFilename=*node.js*
+index=aapt source="wineventlog:microsoft-windows-sysmon/operational" EventCode=11 TargetFilename=*node.js*
 | table _time TargetFilename ProcessGuid
 ```
 
@@ -502,7 +502,7 @@ Increased SMB activity may indicate lateral movement or data access.
 ### Starting Search
 
 ```spl
-sourcetype=stream:smb
+index=aapt sourcetype=stream:smb
 | stats count by src_ip dest_ip
 | sort - count
 ```
@@ -518,7 +518,7 @@ Individual SMB flows can reveal intent.
 ### Starting Search
 
 ```spl
-sourcetype=stream:smb src_ip IN (192.168.70.167,192.168.70.150) dest_ip IN (192.168.70.150,192.168.70.167)
+index=aapt sourcetype=stream:smb src_ip IN (192.168.70.167,192.168.70.150) dest_ip IN (192.168.70.150,192.168.70.167)
 
 ```
 
@@ -533,7 +533,7 @@ Detailed SMB flows validate lateral movement.
 ### Starting Search
 
 ```spl
-sourcetype=stream:smb flow_id=<flow_id>
+index=aapt sourcetype=stream:smb flow_id=<flow_id>
 | table _time src_ip dest_ip command filename path filesize
 ```
 
@@ -548,7 +548,7 @@ Security logs can confirm access to sensitive objects.
 ### Starting Search
 
 ```spl
-source="XmlWinEventLog:Security" EventCode=4663
+index=aapt source="XmlWinEventLog:Security" EventCode=4663
 | table _time host user ObjectName AccessMask ProcessName
 ```
 
